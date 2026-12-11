@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrowverse - Qui suis-je ?</title>
+
+<style>
+:root {
+  --green: #2ea043;
+  --neon: #7ee787;
+  --dark: #050b07;
+  --panel: #0d1610;
+  --light: #8b949e;
+  --dim-green: #122619;
+  --danger: #f43f5e;
+  --border-glow: rgba(46, 160, 67, 0.4);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  text-align: center;
+  background-image: radial-gradient(circle at 50% 20%, #0d2315 0%, #050b07 70%);
+}
+
+button {
+  border: 1px solid var(--green);
+  background: var(--dim-green);
+  color: var(--neon);
+  padding: 13px 22px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+  transition: .25s;
+}
+
+button:hover {
+  background: var(--green);
+  color: #fff;
+  transform: scale(1.05);
+  box-shadow: 0 0 18px var(--border-glow);
+}
+
+button:active { transform: scale(.95); }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.hidden { display: none !important; }
+
+header {
+  padding: 22px;
+  background: #0d1610;
+  border-bottom: 2px solid #1b4d28;
+}
+
+h1 {
+  color: var(--green);
+  font-size: clamp(32px, 6vw, 62px);
+  letter-spacing: 5px;
+  margin: 10px 0;
+  text-shadow: 0 0 15px rgba(46, 160, 67, 0.6);
+}
+
+h2 { color: var(--neon); }
+
+.subtitle {
+  color: var(--light);
+  letter-spacing: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  text-transform: uppercase;
+}
+
+.page {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 20px 90px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--green);
+  border-radius: 15px;
+  padding: 25px;
+  margin: 20px auto;
+  box-shadow: 0 0 30px var(--border-glow);
+}
+
+.rules {
+  line-height: 2;
+  color: var(--light);
+  text-align: left;
+  max-width: 520px;
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress {
+  height: 7px;
+  background: #122619;
+  border-radius: 10px;
+  margin: 20px 0;
+  overflow: hidden;
+  border: 1px solid #1b4d28;
+}
+
+#progressBar {
+  height: 100%;
+  background: var(--green);
+  transition: width .4s;
+}
+
+/* ZONE DU PERSONNAGE */
+
+.portrait {
+  width: min(100%, 550px);
+  height: 340px;
+  margin: 20px auto;
+  background: #030a06;
+  border: 2px solid #1b4d28;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+}
+
+.portrait img,
+.portrait canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portrait img {
+  display: none;
+}
+
+.portrait canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.portrait.revealed {
+  border-color: var(--green);
+  box-shadow: 0 0 30px var(--border-glow);
+}
+
+.portrait.revealed canvas {
+  image-rendering: auto;
+}
+
+#stageLabel {
+  color: var(--neon);
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+
+/* Style du chronomètre */
+#timerDisplay {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--neon);
+  margin: 10px 0;
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 2px;
+}
+
+@keyframes flashRed {
+  0%, 100% { color: var(--danger); text-shadow: 0 0 10px var(--danger); transform: scale(1); }
+  50% { color: #ffffff; text-shadow: 0 0 20px var(--danger); transform: scale(1.08); }
+}
+
+.blink-danger {
+  animation: flashRed 0.5s infinite ease-in-out;
+}
+
+#characterName {
+  font-size: 30px;
+  color: var(--neon);
+  margin: 18px;
+  animation: appear .6s;
+}
+
+#seriesName {
+  color: var(--light);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+#reset {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: rgba(244, 63, 94, 0.1);
+  border-color: var(--danger);
+  color: var(--danger);
+  z-index: 10;
+}
+
+#reset:hover {
+  background: var(--danger);
+  color: white;
+  box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+}
+
+footer {
+  color: var(--light);
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media(max-width:550px) {
+  .portrait { height: 260px; }
+  .topbar { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="display: flex; justify-content: flex-start; margin-bottom: 15px;">
+    <a href="index.html" style="text-decoration: none;">
+      <button style="padding: 8px 16px; font-size: 0.95rem;">⌂ ACCUEIL HUB</button>
+    </a>
+  </div>
+  <div class="subtitle">LE GRAND QUIZ DES SUPER-HÉROS</div>
+  <h1>ARROWVERSE</h1>
+  <div class="subtitle">QUI SUIS-JE ?</div>
+</header>
+
+<main class="page">
+
+<section id="home">
+  <div class="panel">
+    <h2>BIENVENUE DANS LE MULTIVERS</h2>
+
+    <p style="color:var(--light)">
+      50 personnages disponibles. 20 manches aléatoires par partie.<br>
+      Chaque personnage possède plusieurs visuels mystères !
+    </p>
+
+    <h3 style="color:var(--neon)">RÈGLES DU JEU</h3>
+
+    <div class="rules">
+      • 20 personnages à deviner par session.<br>
+      • Palier 1 : image très pixelisée.<br>
+      • Palier 2 : image moyennement pixelisée.<br>
+      • Palier 3 : image légèrement pixelisée.<br>
+      • Palier 4 : image nette et révélation du personnage.<br>
+      • 20 secondes de chrono par palier.<br>
+      • Un visuel aléatoire différent à chaque apparition.<br>
+      • Passe à la manche suivante après chaque révélation.
+    </div>
+
+    <br>
+    <button onclick="startGame()">COMMENCER LA PARTIE</button>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+
+  <div class="topbar">
+    <button onclick="goHome()">⌂ MENU INTERNE</button>
+    <span id="roundLabel">MANCHE 1 / 20</span>
+  </div>
+
+  <div class="progress">
+    <div id="progressBar"></div>
+  </div>
+
+  <h2>QUI SUIS-JE ?</h2>
+  <p id="stageLabel">PALIER 1 - TRÈS PIXELISÉ</p>
+  
+  <!-- Élément Chronomètre -->
+  <div id="timerDisplay">Temps restant : 20s</div>
+
+  <div id="portrait" class="portrait">
+    <img id="characterImage" src="" alt="Personnage mystère">
+    <canvas id="pixelCanvas"></canvas>
+  </div>
+
+  <div id="characterName" class="hidden"></div>
+  <div id="seriesName" class="hidden"></div>
+
+  <div id="imageError" class="hidden" style="color:#ff9999">
+    Impossible de charger cette image ou de la traiter.
+    Vérifie le lien ou les autorisations du serveur d'images.
+  </div>
+
+  <div class="controls">
+    <button id="nextStage" onclick="advanceStage()">
+      PASSER AU PALIER 2
+    </button>
+
+    <button id="nextRound" class="hidden" onclick="nextCharacter()">
+      MANCHE SUIVANTE →
+    </button>
+  </div>
+
+</section>
+
+<section id="finish" class="hidden">
+  <div class="panel">
+    <h2>FÉLICITATIONS !</h2>
+    <h1 id="finalScore">20 / 20</h1>
+    <p>Tu as terminé la session de quiz avec brio !</p>
+    <button onclick="startGame()">REJOUER</button>
+    <a href="index.html" style="text-decoration: none; margin-left: 10px;">
+      <button>ACCUEIL HUB</button>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<button id="reset" onclick="resetGame()">↻ RESET</button>
+
+<footer>
+  ARROWVERSE • QUI SUIS-JE ? • JEU FAN-MADE
+</footer>
+
+<script>
+
+/* ==================================
+   LISTE DES 50 PERSONNAGES (AVEC 3 IMAGES MINIMUM CHACUN)
+================================== */
+
+const characters = [
+  {
+    name: "Oliver Queen",
+    series: "Arrow",
+    images: [
+      "https://serieously.ouest-france.fr/app/uploads/2022/04/collage-sans-titre-78-min.jpg",
+      "https://heroichollywood.com/wp-content/uploads/2019/01/Arrow_Suicide_Squad_DC_Comics.jpg",
+      "https://www.critictoo.com/wp-content/uploads/2019/07/Arrow-Saison-7-Episode-22-BTS.jpg"
+    ]
+  },
+  {
+    name: "Felicity Smoak",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/c/c7/15.Arrow-Divided-Felicity_Smoak.jpg/revision/latest?cb=20180105141549&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2018/11/Arrow-Felicity-Smoak.jpg?w=1200&h=900&fit=crop",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2020/08/Felicity-Smoak-in-Arrow.jpg?w=1200&h=675&fit=crop"
+    ]
+  },
+  {
+    name: "John Diggle",
+    series: "Arrow",
+    images: [
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2020/02/john-diggle-arrow-spartan-featured-1710x900-featured.jpg",
+      "https://cdn.mos.cms.futurecdn.net/xTPG2pLxkcZbfTmN9joaA.jpg",
+      "https://static.wikia.nocookie.net/arrow-france/images/c/c6/7.Arrow_Spartan_John_Diggle.jpg/revision/latest?cb=20190417144802&path-prefix=fr"
+    ]
+  },
+  {
+    name: "Thea Queen",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/9/90/10.Arrow-Leap_and_Faith-Thea_Queen.jpg/revision/latest?cb=20191012063917&path-prefix=fr",
+      "https://www.critictoo.com/wp-content/uploads/2019/09/Willa-Holland-Thea-Queen-Arrow-Saison-6.jpg",
+      "https://static.wikia.nocookie.net/heros/images/f/f8/Thea_Queen_Infobox.png/revision/latest?cb=20200920213300&path-prefix=fr"
+    ]
+  },
+  {
+    name: "Roy Harper",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/3/33/1.Arrow-Doppelganger-Roy_Harper.jpg/revision/latest?cb=20180223111536&path-prefix=fr",
+      "https://static.wikia.nocookie.net/heros/images/a/ad/Roy_Harper_Arrow_Infobox.jpg/revision/latest?cb=20201016131148&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/c/ca/Roy_Harper_%28Hoodie%29.png/revision/latest?cb=20210629223852"
+    ]
+  },
+  {
+    name: "Slade Wilson",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/2/20/Slade_Wilson.png/revision/latest/scale-to-width-down/1200?cb=20171111215655",
+      "https://static.wikia.nocookie.net/arrow/images/e/e9/Deathstroke.png/revision/latest?cb=20170525143503",
+      "https://www.comicsblog.fr/images/editeur/Arno/Dossier%20Multiversity/interview-bennet-2.jpeg"
+    ]
+  },
+  {
+    name: "Barry Allen",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/heros/images/8/8f/Flash_Grant_Gustin_Infobox.jpg/revision/latest?cb=20200816185735&path-prefix=fr",
+      "https://deadline.com/wp-content/uploads/2021/05/FLA711a_0043r.jpg",
+      "https://www.comicsblog.fr/images/galerie/bigimage/theflash-26.jpg"
+    ]
+  },
+  {
+    name: "Iris West",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/b/b9/Iris_West-Allen.png/revision/latest?cb=20241112024324",
+      "https://oyster.ignimgs.com/wordpress/stg.ign.com/2016/10/Iris-1280.jpg",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2019/10/Entry-8-The-Flash-Iris-West-Candice-Patton.jpg"
+    ]
+  },
+  {
+    name: "Cisco Ramon",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/d/d5/The-flash-episode-darkness-light-cisco-ramon.jpg/revision/latest?cb=20151030020807&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/b/b2/Vibe.png/revision/latest?cb=20210326225633",
+      "https://www.comicsblog.fr/images/news/carlos-valdes-quitte-flash1.jpg"
+    ]
+  },
+  {
+    name: "Caitlin Snow",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/b/b1/5.the_flash_the_race_of_his_life_Caitlin.jpg/revision/latest?cb=20160519110258&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow-france/images/d/d1/The-flash-episode-nuclear-man-caitlin-snow1.jpg/revision/latest?cb=20151027171427&path-prefix=fr",
+      "https://cdn.mos.cms.futurecdn.net/sDgmMroghAuHb4H8428gTB.jpg"
+    ]
+  },
+  {
+    name: "Joe West",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/7/70/16.The_Flash_The_Present-Joe_West.jpg/revision/latest?cb=20161129221743&path-prefix=fr",
+      "https://www.premiere.fr/sites/default/files/styles/scale_crop_1280x720/public/2019-01/Jesse-L-Martin-in-The-Flash.jpg",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2017/03/joe-west.jpg"
+    ]
+  },
+  {
+    name: "Eobard Thawne",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/1/1d/Eobard_Thawne_2049.png/revision/latest?cb=20190116225950&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/b/b3/Reverse-Flash.png/revision/latest/scale-to-width/360?cb=20230627121028",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/07/tom-cavanagh-reverse-flash-the-flash.jpg"
+    ]
+  },
+  {
+    name: "Kara Danvers",
+    series: "Supergirl",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/7/73/Kara_Danvers_S4.jpg/revision/latest?cb=20181202115621&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow-france/images/c/c8/3.Supergirl_Nightmare_In_National_City_Kara_Danvers.jpg/revision/latest?cb=20211017230136&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2018/01/supergirl-kara-danvers.jpg?w=1200&h=675&fit=crop"
+    ]
+  },
+  {
+    name: "Alex Danvers",
+    series: "Supergirl",
+    images: [
+      "https://static.dc.com/sites/default/files/imce/2017/05-MAY/SPG219a_0075b_5907bfcd6ce216.22108548.jpg",
+      "https://www.kryptonsite.com/wp-content/uploads/2018/04/SPG317b_0013b.jpg",
+      "https://static.wikia.nocookie.net/arrow/images/b/b8/Alex_Danvers_%28Earth-1%29.png/revision/latest?cb=20240326104922"
+    ]
+  },
+  {
+    name: "J'onn J'onzz",
+    series: "Supergirl",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/1/15/Martian_Manhunter.png/revision/latest/scale-to-width-down/1200?cb=20211025192834",
+      "https://static.wikia.nocookie.net/arrow-france/images/2/27/6.Supergirl_Rebirth_Martian_Manhunter.jpg/revision/latest?cb=20210317172844&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/10/supergirl-jonn-jonzz-header.jpg?w=1200&h=628&fit=crop"
+    ]
+  },
+  {
+    name: "Lena Luthor",
+    series: "Supergirl",
+    images: [
+      "https://deadline.com/wp-content/uploads/2017/03/mcgrathsupergirl.jpg?w=681&h=383&crop=1",
+      "https://static.dc.com/sites/default/files/imce/2019/11-NOV/source-15225295e7372dcb2f9947f0afb9ab35ee30b954master_5ddef0e9753c52.35503073.jpg",
+      "https://static.wikia.nocookie.net/marvel_dc/images/8/89/Lena_Luthor_Arrow_Earth-38_0003.jpg/revision/latest?cb=20191121144612"
+    ]
+  },
+  {
+    name: "Sara Lance",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/1/14/Sara_Lance.png/revision/latest/scale-to-width-down/1200?cb=20251229104923",
+      "https://static.wikia.nocookie.net/arrow-france/images/c/c2/Sara_Lance_S4_LOT.png/revision/latest?cb=20200616072858&path-prefix=fr",
+      "https://static.wikia.nocookie.net/marvel_dc/images/b/bb/Sara_Lance_Arrow_0004.jpg/revision/latest/scale-to-width-down/1200?cb=20190625235534"
+    ]
+  },
+  {
+    name: "Ray Palmer",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/a/a0/The_Atom.png/revision/latest/scale-to-width/360?cb=20261117215940",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6bz3TAZTGqNyxrO97w0fbSOK3BaB_XdKynoNq_2YNcyTPDRNVRmhMUQQH&s=10",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2016/11/legends-of-tomorrow-brandon-routh.jpg"
+    ]
+  },
+  {
+    name: "Mick Rory",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/c/cf/Mick_Rory.png/revision/latest?cb=20210910124915",
+      "https://static.wikia.nocookie.net/arrow/images/2/2c/Mick_Rory_%28Earth-74%29.png/revision/latest?cb=20191210121634",
+      "https://m.media-amazon.com/images/M/MV5BMjA0MTc3OTMwOV5BMl5BanBnXkFtZTgwNTY1NzkwNDE@._V1_.jpg"
+    ]
+  },
+  {
+    name: "Zari Tomaz",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.dc.com/sites/default/files/imce/2018/02-FEB/LGN311a_0076b_a67a17e2_5a875a94256dd7.37800238.JPEG",
+      "https://www.looper.com/img/gallery/the-real-reason-legends-of-tomorrow-only-has-one-zari/l-intro-1600186842.jpg",
+      "https://static.wikia.nocookie.net/arrow/images/8/82/Zari_Tarazi.png/revision/latest?cb=20241112030153"
+    ]
+  },
+  {
+    name: "Jefferson Pierce",
+    series: "Black Lightning",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/4/44/Jefferson_Pierce.png/revision/latest?cb=20211201163345",
+      "https://bleedingcool.com/wp-content/uploads/2018/02/BLK105a_0225b-1200x900.jpg",
+      "https://www.syfy.com/sites/syfy/files/2021/02/blk401fg_0004r.jpg"
+    ]
+  },
+  {
+    name: "Anissa Pierce",
+    series: "Black Lightning",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/1/11/7.Black_Lightning_1x11_Anissa_Pierce.jpg/revision/latest?cb=20200118182834&path-prefix=fr",
+      "https://bgn2018media.s3.amazonaws.com/wp-content/uploads/2020/02/27121315/BLK308b_0426b.jpg",
+      "https://www.syfy.com/sites/syfy/files/styles/scale_862/public/anissa-fierce-black-lightning.jpg"
+    ]
+  },
+  {
+    name: "Clark Kent",
+    series: "Superman & Lois",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/6/62/Clark-Kent-Tyler-Hoechlin-Elseworlds.jpg/revision/latest?cb=20190128173501&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/f/f2/Clark_Kent_in_Smallville.png/revision/latest/scale-to-width-down/1200?cb=20181210114541",
+      "https://sm.ign.com/t/ign_fr/news/s/superman-h/superman-has-a-new-look-in-arrowverse-crossover_3eq5.1200.jpg"
+    ]
+  },
+  {
+    name: "Lois Lane",
+    series: "Superman & Lois",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/b/b0/Lois_Lane_%28Earth-38%29.png/revision/latest?cb=20220629162720",
+      "https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/07/Superman-and-Lois-Elizabeth-Tulloch.jpg",
+      "https://variety.com/wp-content/uploads/2018/09/elizabethtulloch.jpg?w=1000&h=563&crop=1"
+    ]
+  },
+  {
+    name: "John Constantine",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/7/76/John_Constantine.png/revision/latest?cb=20210905152636",
+      "https://www.hollywoodreporter.com/wp-content/uploads/2015/05/constantine_s01e01_still.jpg?w=2000&h=1126&crop=1",
+      "https://www.usatoday.com/gcdn/-mm-/40ebe86727464c3e268a777627e1a1a666ac34ee/c=0-192-2994-1883/local/-/media/2015/11/04/USATODAY/USATODAY/635822339251166847-AR404B-0409b.jpg"
+    ]
+  },
+  {
+    name: "Wally West",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/f/f4/Wally_West.png/revision/latest/scale-to-width-down/1200?cb=20230429130531",
+      "https://static1.purebreak.com/articles/6/15/47/56/@/619522-the-flash-saison-5-wally-west-s-en-va-1200x0-1.png",
+      "https://www.comicsblog.fr/images/news/the-flash-keiynan-lonsdale-031.jpg"
+    ]
+  },
+  {
+    name: "Laurel Lance",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/8/82/Laurel_Lance_%28Earth-1%29.png/revision/latest/scale-to-width-down/1200?cb=20190210032319",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2017/02/Arrow-Laurel-Lance-New-52-Canary.jpg?w=1200&h=628&fit=crop",
+      "https://static.wikia.nocookie.net/arrow-france/images/1/1a/25.arrow-season-4-episode-sins-father-laurel.jpg/revision/latest?cb=20160206151520&path-prefix=fr"
+    ]
+  },
+  {
+    name: "Mon-El",
+    series: "Supergirl",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/4/47/9.Supergirl_Wake_up_Mon-El.jpg/revision/latest?cb=20171116175510&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2018/01/monel-legion-header.jpg?w=1200&h=628&fit=crop",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2018/07/Supergirl-Mon-El.jpg?q=50&fit=crop&w=825&dpr=1.5"
+    ]
+  },
+  {
+    name: "Brainiac 5",
+    series: "Supergirl",
+    images: [
+      "https://deadline.com/wp-content/uploads/2018/06/jesse-rath-brainiac-20.jpg",
+      "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNmh3JbNcmXyxNRjULNHLF4eD7bQoCcFW6rEVRW5aJXX16XdNizoo5lvARSE3zL8UJAEJMmvnrbK-XBjQpqTvwSWEo0IjSm1qIu4q4pBZ3zaFaTVKzpbTnBxut9DxVf7IT5Yf5bWgHxw/s1600/Supergirl+-+Brainiac+Thoughts.jpg",
+      "https://bleedingcool.com/wp-content/uploads/2018/01/SupergirlBrainiac-1200x900.jpg"
+    ]
+  },
+  {
+    name: "Nora West-Allen",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/d/d6/9.O_Come%2C_All_Ye_Faithful-Nora_West-Allen.jpg/revision/latest?cb=20181115205055&path-prefix=fr",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2018/06/The-Flash-Barry-Daughter-Nora.jpg?w=1200&h=628&fit=crop",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/03/The-Flash-Nora-XS-feature.jpg"
+    ]
+  },
+  {
+    name: "Damien Darhk",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/7/7f/Damien_identifies_a_Hell_sword.png/revision/latest?cb=20200312131033",
+      "https://static.wikia.nocookie.net/arrow/images/b/b5/Damien_Darhk.png/revision/latest?cb=20230522231125",
+      "https://m.media-amazon.com/images/M/MV5BMTkwNTQzOTA5OV5BMl5BanBnXkFtZTgwODE1MDIxODE@._V1_.jpg"
+    ]
+  },
+  {
+    name: "Prometheus",
+    series: "Arrow",
+    images: [
+      "https://variety.com/wp-content/uploads/2017/03/arrow-prometheus-reveal.jpg",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2016/12/arrow-prometheus-header.jpg?w=1200&h=628&fit=crop",
+      "https://braindamaged.fr/wp-content/uploads/2017/03/arrow-saison-5-lidentite-de-prometheus-revelee-spoilers-et-promo-une-631x250.jpg"
+    ]
+  },
+  {
+    name: "Quentin Lance",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/c/cf/14.Arrow-Brothers_in_Arms-Quentin_Lance.jpg/revision/latest?cb=20180402234651&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2016/11/CBR-QuentinLanceArrow.jpg?w=1200&h=675&fit=crop",
+      "https://m.media-amazon.com/images/M/MV5BYTBiOTRhYTUtNDI2My00ZTU3LWE3MzctNjdlODdiNWNhODRhXkEyXkFqcGc@._V1_.jpg"
+    ]
+  },
+  {
+    name: "Nyssa al Ghul",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/8/8f/321_9.jpg/revision/latest?cb=20150427205318&path-prefix=fr",
+      "https://static.wikia.nocookie.net/dc-arrow-rebirth/images/b/b3/Katrina-Law-as-Nyssa-al-Ghul.jpg/revision/latest?cb=20220210014504",
+      "https://res.cloudinary.com/jerrick/image/upload/v1512141684/dse53gvla44dadqmafi8.jpg"
+    ]
+  },
+  {
+    name: "Malcolm Merlyn",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/6/67/5.Arrow_Lian_Yu_Malcolm_Merlyn.jpg/revision/latest?cb=20170519052327&path-prefix=fr",
+      "https://fr.web.img6.acsta.net/r_654_368/newsv7/19/08/19/15/33/5522240.jpg",
+      "https://heroichollywood.com/wp-content/uploads/2016/03/Malcolm_Merlyn_Arrow_0002.jpg"
+    ]
+  },
+  {
+    name: "Emiko Queen",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/3/3c/Emiko.png/revision/latest/scale-to-width-down/1200?cb=20190111190728&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/b/b8/Emiko_at_Oliver%27s_funeral.png/revision/latest?cb=20210512191806",
+      "https://static.wikia.nocookie.net/arrow/images/3/35/Emiko_Adachi%27s_red_suit.png/revision/latest?cb=20190427181051"
+    ]
+  },
+  {
+    name: "Mia Smoak",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/e/e6/12.Arrow_Training_Day_Mia.jpg/revision/latest?cb=20190308023927&path-prefix=fr",
+      "https://images.hellomagazine.com/horizon/landscape/9f7f5b2cc815-mia-smoak-t.jpg",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2019/11/Mia-in-Green-Arrow-and-the-Canaries.jpg?w=1200&h=900&fit=crop"
+    ]
+  },
+  {
+    name: "Adrian Chase",
+    series: "Arrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/6/66/Adrian_sur_le_point_de_se_suicider.png/revision/latest?cb=20200704083422&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow-france/images/f/f8/8.Arrow_Disbanded_Adrian_Chase.jpg/revision/latest?cb=20170325050819&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/4/4b/Adrian_Chase.png/revision/latest/scale-to-width-down/1200?cb=20241114181824&path-prefix=pt-br"
+    ]
+  },
+  {
+    name: "Ralph Dibny",
+    series: "The Flash",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/8/8b/Elongated_Man.png/revision/latest?cb=20230601215850",
+      "https://static.wikia.nocookie.net/arrow/images/3/3b/Elongated_Man_suit.png/revision/latest?cb=20200709130552",
+      "https://static.wikia.nocookie.net/arrow/images/1/1f/Ralph_Dibny.png/revision/latest?cb=20221111211604&path-prefix=pt-br"
+    ]
+  },
+  {
+    name: "Nora Darhk",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/5/56/6.LOT-Slay_Anything-Nora_Darhk.jpg/revision/latest/scale-to-width-down/1200?cb=20210503181432&path-prefix=fr",
+      "https://m.media-amazon.com/images/M/MV5BYjViNzBlOWEtYTk2YS00M2E4LWFkNTgtOTQ0N2Q5ZTc5YjIzXkEyXkFqcGc@._V1_.jpg",
+      "https://www.tvline.com/tvline/casting-news/legends-of-tomorrow-season-4-courtney-ford-series-regular-nora-darhk-958513/legends-of-tomorrow-courtney-ford.png.jpg"
+    ]
+  },
+  {
+    name: "Astra Logue",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/f/f3/Adult_Astra_Logue.png/revision/latest?cb=20190711161151&path-prefix=fr",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/05/Legends-of-Tomorrow-Astra-feature-3.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmwxz0Hgx-RjSBTY5szJzNbbJ2axBCQH3AykJG0XFk7cHnwEAc6PiB8mQ&s=10"
+    ]
+  },
+  {
+    name: "Nate Heywood",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/c/c9/Citizen_Steel_%28robot%29.png/revision/latest?cb=20220113143857",
+      "https://static.wikia.nocookie.net/arrow/images/1/13/Nate_Heywood_%28robot%29.png/revision/latest?cb=20220113143637",
+      "https://static.wikia.nocookie.net/arrow/images/1/1d/Nate_Heywood.png/revision/latest?cb=20230917220909"
+    ]
+  },
+  {
+    name: "Martin Stein",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/1/17/Martin_Stein.png/revision/latest?cb=20170429185540&path-prefix=es",
+      "https://static.wikia.nocookie.net/arrow/images/1/17/Martin_Stein.png/revision/latest?cb=20240915235039&path-prefix=pt-br",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/Victor-Garber-in-Legends-of-Tomorrow.jpg?w=1200&h=675&fit=crop"
+    ]
+  },
+  {
+    name: "Jax Jackson",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/9/9b/Jefferson_Jackson.png/revision/latest/scale-to-width-down/1200?cb=20250527183200",
+      "https://cdn.mos.cms.futurecdn.net/kUU9C2bsQ8jRemAKfsknJJ-1200-80.jpg",
+      "https://lovelace-media.imgix.net/uploads/369/d305b740-a161-0133-f231-0e8e20b91aa1.jpg"
+    ]
+  },
+  {
+    name: "Rip Hunter",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/e/e6/7.legends-of-tomorrow-white-knights-episode-rip-hunter.jpg/revision/latest?cb=20160207214409&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/4/44/Rip_Hunter.png/revision/latest?cb=20220208225702",
+      "https://hips.hearstapps.com/digitalspyuk.cdnds.net/18/16/1523882987-rip-hunter-legends-tomorrow-season-3.jpg?resize=640:*"
+    ]
+  },
+  {
+    name: "Vandal Savage",
+    series: "Legends of Tomorrow",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/0/03/Arrow-crossover-legends-yesterday-vandal-savage.jpg/revision/latest?cb=20151126012847&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/b/b6/Vandal_Savage.png/revision/latest?cb=20160520103758",
+      "https://oyster.ignimgs.com/wordpress/stg.ign.com/2016/12/162701-news-legends-of-tomorrow-casper-crump.jpg"
+    ]
+  },
+  {
+    name: "Lex Luthor",
+    series: "Supergirl",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/8/83/3.Supergirl_The_House_of_L_Lex_Luthor.jpg/revision/latest?cb=20190321050620&path-prefix=fr",
+      "https://static.wikia.nocookie.net/arrow/images/a/a7/Lex_Luthor.png/revision/latest?cb=20200515235128&path-prefix=es",
+      "https://static0.srcdn.com/wordpress/wp-content/uploads/2021/03/Supergirl-Characters-Lex-Luthor.jpg"
+    ]
+  },
+  {
+    name: "Brainiac",
+    series: "Supergirl",
+    images: [
+      "https://static.wikia.nocookie.net/arrow-france/images/2/26/7.Supergirl-Stranger_Beside_Me-Brainy.jpg/revision/latest?cb=20191003000358&path-prefix=fr", 
+      "https://static.wikia.nocookie.net/arrow/images/f/f4/Barney_Fife.png/revision/latest?cb=20200323044020",
+      "https://static.wikia.nocookie.net/arrow/images/f/f0/Querl_Dox_%28Obsidian_Platinum%29.png/revision/latest?cb=20200323113410"
+    ]
+  },
+  {
+    name: "Mar Novu (The Monitor)",
+    series: "Arrowverse Crossover",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/c/ca/Mar_Novu.png/revision/latest?cb=20210206215345",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGuoh-ZdbV1vrJvahHuecz2yDzfha8ruabuk56oxHYDA&s=10",
+      "https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/10/Flash-Monitor-feature.jpg?w=1200&h=675&fit=crop"
+    ]
+  },
+  {
+    name: "Anti-Monitor",
+    series: "Arrowverse Crossover",
+    images: [
+      "https://static.wikia.nocookie.net/arrow/images/6/67/The_Anti-Monitor%27s_eyes_and_mouth_glow.png/revision/latest?cb=20200925112333",
+      "https://static.wikia.nocookie.net/arrow/images/e/eb/Mobius.png/revision/latest/scale-to-width-down/1200?cb=20200211062335",
+      "https://static.wikia.nocookie.net/arrow/images/7/73/Mobius_attacks_Barry_inside_the_Speed_Force.png/revision/latest?cb=20210904034421"
+    ]
+  },
+  {
+    name: "Batwoman (Kate Kane)",
+    series: "Batwoman",
+    images: [
+      "https://www.premiere.fr/sites/default/files/styles/scale_crop_1280x720/public/2020-06/batwoman-.jpg",
+      "https://static.wikia.nocookie.net/arrow/images/5/54/Batwoman_%28Kate_Kane%29.png/revision/latest/scale-to-width/360?cb=20201111214156",
+      "https://www.comingsoon.net/wp-content/uploads/sites/3/2021/03/kate-kane-e1615392841658.jpg"
+    ]
+  },
+  {
+    name: "Black Lightning",
+    series: "Black Lightning",
+    images: [
+      "https://fr.web.img5.acsta.net/newsv7/20/11/23/10/11/1577866.jpg",
+      "https://www.critictoo.com/wp-content/uploads/2018/02/Black-Lightning-Saison-1-Episode-2.jpg",
+      "https://images.rtl.fr/rtl/www/1278654-cress-williams-dans-le-role-de-black-lightning-diffuse-sur-netflix.jpg"
+    ]
+  }
+];
+
+/* ==================================
+   FONCTIONNEMENT DU JEU
+================================== */
+
+let sessionCharacters = []; // Contient les 20 personnages tirés au hasard pour la partie
+let current = 0;
+let stage = 1;
+
+let timerInterval = null;
+let timeLeft = 20;
+
+const pixelSizes = {
+  1: 28,
+  2: 16,
+  3: 7,
+  4: 1
+};
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+/* ==================================
+   CHRONOMÈTRE
+================================== */
+
+function startTimer() {
+  clearInterval(timerInterval);
+  
+  const timerDisplay = document.getElementById("timerDisplay");
+
+  // Si on est au palier 4 (image entièrement révélée), on masque le chrono
+  if (stage === 4) {
+    timerDisplay.classList.add("hidden");
+    return;
+  }
+
+  // Sinon, on affiche et lance le chrono
+  timeLeft = 20;
+  timerDisplay.classList.remove("hidden");
+  timerDisplay.textContent = `Temps restant : ${timeLeft}s`;
+  timerDisplay.classList.remove("blink-danger");
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+
+    if (timeLeft > 5) {
+      timerDisplay.textContent = `Temps restant : ${timeLeft}s`;
+    } else if (timeLeft > 0) {
+      timerDisplay.textContent = `Temps restant : ${timeLeft}s`;
+      timerDisplay.classList.add("blink-danger");
+    } else {
+      // Temps écoulé
+      clearInterval(timerInterval);
+      timerDisplay.textContent = "Temps écoulé !";
+      timerDisplay.classList.remove("blink-danger");
+    }
+  }, 1000);
+}
+
+/* ==================================
+   PIXELLISATION DU PERSONNAGE
+================================== */
+
+function drawPixelated(img, pixelSize) {
+  const canvas = document.getElementById("pixelCanvas");
+  const ctx = canvas.getContext("2d");
+
+  if (!img.complete || !img.naturalWidth) return;
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const imageRatio = img.naturalWidth / img.naturalHeight;
+  const canvasRatio = width / height;
+
+  let sx = 0;
+  let sy = 0;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+
+  if (imageRatio > canvasRatio) {
+    sw = img.naturalHeight * canvasRatio;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / canvasRatio;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+
+  const smallWidth = Math.max(1, Math.ceil(width / pixelSize));
+  const smallHeight = Math.max(1, Math.ceil(height / pixelSize));
+
+  const tempCanvas = document.createElement("canvas");
+  tempCanvas.width = smallWidth;
+  tempCanvas.height = smallHeight;
+
+  const tempCtx = tempCanvas.getContext("2d");
+
+  tempCtx.imageSmoothingEnabled = true;
+
+  tempCtx.drawImage(
+    img,
+    sx, sy, sw, sh,
+    0, 0, smallWidth, smallHeight
+  );
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.drawImage(
+    tempCanvas,
+    0, 0, smallWidth, smallHeight,
+    0, 0, width, height
+  );
+}
+
+function updatePortrait() {
+  const img = document.getElementById("characterImage");
+  const canvas = document.getElementById("pixelCanvas");
+
+  if (!img.complete || !img.naturalWidth) return;
+
+  try {
+    drawPixelated(img, pixelSizes[stage]);
+    document.getElementById("imageError").classList.add("hidden");
+  } catch (error) {
+    console.error("Erreur de pixellisation :", error);
+    document.getElementById("imageError").classList.remove("hidden");
+  }
+}
+
+/* ==================================
+   DÉMARRAGE DE LA PARTIE (20 PERSONNAGES TIRES AU HASARD)
+================================== */
+
+function startGame() {
+  if (characters.length < 20) {
+    alert("Il faut au moins 20 personnages configurés !");
+    return;
+  }
+
+  // Mélange l'ensemble des 50 personnages puis en extrait exactement 20
+  const shuffledAll = shuffle(characters);
+  sessionCharacters = shuffledAll.slice(0, 20).map(char => {
+    // Choisir une image aléatoire parmi les 3+ disponibles pour ce personnage
+    const randomImageIndex = Math.floor(Math.random() * char.images.length);
+    return {
+      name: char.name,
+      series: char.series,
+      selectedImage: char.images[randomImageIndex]
+    };
+  });
+
+  current = 0;
+  stage = 1;
+
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("finish").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("reset").classList.remove("hidden");
+
+  updateGame();
+}
+
+/* ==================================
+   ACTUALISATION DU JEU
+================================== */
+
+function updateGame() {
+  const character = sessionCharacters[current];
+
+  document.getElementById("roundLabel").textContent =
+    `MANCHE ${current + 1} / 20`;
+
+  document.getElementById("progressBar").style.width =
+    `${((current + 1) / 20) * 100}%`;
+
+  const labels = {
+    1: "PALIER 1 - TRÈS PIXELISÉ",
+    2: "PALIER 2 - PIXELISATION MOYENNE",
+    3: "PALIER 3 - LÉGÈREMENT PIXELISÉ",
+    4: "PALIER 4 - IMAGE NETTE"
+  };
+
+  document.getElementById("stageLabel").textContent =
+    labels[stage];
+
+  const portrait = document.getElementById("portrait");
+
+  portrait.className =
+    "portrait" + (stage === 4 ? " revealed" : "");
+
+  const img = document.getElementById("characterImage");
+
+  document.getElementById("imageError").classList.add("hidden");
+
+  img.onload = function() {
+    updatePortrait();
+  };
+
+  img.onerror = function() {
+    document.getElementById("imageError").classList.remove("hidden");
+  };
+
+  if (img.dataset.currentImage !== character.selectedImage) {
+    img.dataset.currentImage = character.selectedImage;
+    img.src = character.selectedImage;
+  } else if (img.complete && img.naturalWidth > 0) {
+    updatePortrait();
+  }
+
+  document.getElementById("characterName").textContent =
+    character.name;
+
+  document.getElementById("seriesName").textContent =
+    character.series;
+
+  document.getElementById("characterName").classList.toggle(
+    "hidden", stage !== 4
+  );
+
+  document.getElementById("seriesName").classList.toggle(
+    "hidden", stage !== 4
+  );
+
+  const nextStage = document.getElementById("nextStage");
+  const nextRound = document.getElementById("nextRound");
+
+  nextStage.textContent =
+    stage === 1 ? "PASSER AU PALIER 2" :
+    stage === 2 ? "PASSER AU PALIER 3" :
+    stage === 3 ? "PASSER AU PALIER 4" : "";
+
+  nextStage.classList.toggle("hidden", stage === 4);
+  nextRound.classList.toggle("hidden", stage !== 4);
+
+  nextRound.textContent =
+    current === 19 ? "TERMINER LA PARTIE" :
+    "MANCHE SUIVANTE →";
+
+  const game = document.getElementById("game");
+
+  game.style.animation = "none";
+  void game.offsetWidth;
+  game.style.animation = "appear .5s ease";
+
+  updatePortrait();
+
+  // Lancer ou masquer le chronomètre selon le palier
+  startTimer();
+}
+
+/* ==================================
+   PASSAGE AUX PALIERS
+================================== */
+
+function advanceStage() {
+  if (stage < 4) {
+    stage++;
+    updateGame();
+  }
+}
+
+/* ==================================
+   PERSONNAGE SUIVANT
+================================== */
+
+function nextCharacter() {
+  if (current < 19) {
+    current++;
+    stage = 1;
+    updateGame();
+  } else {
+    clearInterval(timerInterval);
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("finish").classList.remove("hidden");
+  }
+}
+
+/* ==================================
+   RETOUR À L'ACCUEIL
+================================== */
+
+function goHome() {
+  clearInterval(timerInterval);
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("finish").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+
+/* ==================================
+   RESET
+================================== */
+
+function resetGame() {
+  clearInterval(timerInterval);
+  sessionCharacters = [];
+  current = 0;
+  stage = 1;
+  goHome();
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrowverse TikTok Live Game</title>
+    <!-- Tailwind CSS pour un design moderne et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat & Rajdhani pour un style geek/super-héros -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js pour les effets sonores dynamiques -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Share Tech Mono', 'monospace'],
+                        hero: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        felicityGreen: '#00ff66',
+                        cyberCyan: '#00f5ff',
+                        cyberRed: '#ff0033',
+                        cyberYellow: '#ffcc00',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #010803;
+            color: #00ff66;
+            overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .hero-font {
+            font-family: 'Orbitron', monospace;
+        }
+        .holo-frame {
+            background: rgba(2, 22, 10, 0.85);
+            border: 2px solid #00ff66;
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.3), inset 0 0 15px rgba(0, 255, 102, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.8), 0 0 20px rgba(0, 255, 102, 0.4);
+        }
+        .cyber-btn {
+            background: #003b13;
+            border: 1px solid #00ff66;
+            color: #00ff66;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .cyber-btn:hover {
+            background: #00f5ff;
+            color: #010803;
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px #00f5ff;
+            transform: scale(1.02);
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[radial-gradient(circle_at_50%_20%,_#0d2315_0%,_#010803_70%)]">
+
+    <!-- En-tête du Stream / Live TikTok -->
+    <header class="w-full py-4 px-6 border-b border-[#003b13] bg-[#020604]/90 backdrop-blur-md flex justify-between items-center z-25 sticky top-0">
+        <div class="flex items-center space-x-4">
+            <!-- Bouton Accueil Haut Gauche pointant vers le Hub -->
+            <a href="index.html" class="cyber-btn px-3 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 hero-font">
+                <i class="fa-solid fa-house"></i>
+                <span class="hidden sm:inline">Accueil</span>
+            </a>
+            <div class="flex items-center space-x-3">
+                <div class="bg-[#003b13] border border-[#00ff66] p-2 rounded-xl text-[#00ff66] font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-bolt animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="hero-font text-xl md:text-2xl font-bold tracking-wider text-[#00ff66] text-glow uppercase">
+                        ARROWVERSE TIKTOK BATTLE
+                    </h1>
+                    <p class="text-xs text-[#00ff66]/60">Mode Live Interactif — Chat vs Chat</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contrôles rapides haut de page -->
+        <div class="flex items-center space-x-3">
+            <button onclick="toggleAudio()" id="audioBtn" class="cyber-btn px-3 py-2 rounded-lg text-xs flex items-center space-x-2">
+                <i class="fa-solid fa-volume-high" id="audioIcon"></i>
+                <span class="hidden sm:inline">SFX: OFF</span>
+            </button>
+            <button onclick="openSettings()" class="cyber-btn px-3 py-2 rounded-lg text-xs flex items-center space-x-2">
+                <i class="fa-solid fa-gear text-[#ffcc00]"></i>
+                <span class="hidden sm:inline">Paramètres</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Zone Centrale du Jeu -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4 max-w-6xl mx-auto w-full relative z-10 my-4">
+
+        <!-- Écran d'accueil / Nom du jeu et Règles -->
+        <div id="startScreen" class="text-center w-full max-w-2xl holo-frame p-8 rounded-3xl shadow-2xl">
+            <div class="inline-block p-4 bg-[#003b13] rounded-full mb-6 border border-[#00ff66]">
+                <i class="fa-solid fa-masks-theater text-5xl text-[#00ff66] animate-pulse"></i>
+            </div>
+            <h2 class="hero-font text-3xl md:text-4xl font-extrabold mb-3 text-[#00ff66] text-glow uppercase">Arrowverse TikTok Battle</h2>
+            <p class="text-[#00ff66]/70 mb-6 text-sm md:text-base">Le jeu interactif ultime pour animer vos lives et faire s'affronter votre communauté en direct avec un ordre de questions aléatoire !</p>
+            
+            <div class="bg-[#020604]/90 p-6 rounded-2xl border border-[#003b13] mb-8 text-left">
+                <h3 class="hero-font text-lg font-bold text-[#ffcc00] mb-3"><i class="fa-solid fa-terminal mr-2"></i> Règles du Jeu</h3>
+                <ul class="space-y-2 text-xs md:text-sm text-[#00ff66]/80">
+                    <li><i class="fa-solid fa-chevron-right text-[#00ff66] mr-2"></i> Une série de questions « Ceci ou Cela » s'enchaîne dans un ordre aléatoire à chaque partie.</li>
+                    <li><i class="fa-solid fa-chevron-right text-[#ff0033] mr-2"></i> <strong>Répondez dans le sondage en haut à gauche</strong> pour voter et choisir la stratégie avec le chat.</li>
+                    <li><i class="fa-solid fa-chevron-right text-[#00ff66] mr-2"></i> Le streamer clique sur <strong>Réponse 1</strong> ou <strong>Réponse 2</strong> pour valider le choix gagnant.</li>
+                    <li><i class="fa-solid fa-chevron-right text-[#00ff66] mr-2"></i> Découvrez le grand vainqueur à la fin des manches !</li>
+                </ul>
+            </div>
+
+            <button onclick="startGame()" class="cyber-btn w-full py-4 text-lg font-bold rounded-xl uppercase tracking-widest hero-font">
+                Lancer le Live Game <i class="fa-solid fa-play ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Écran de Jeu Actif -->
+        <div id="gameScreen" class="w-full hidden flex flex-col items-center holo-frame p-6 rounded-2xl">
+            
+            <!-- Barre de progression et Infos Round -->
+            <div class="w-full flex justify-between items-center mb-6 px-2 bg-black/60 p-4 rounded-xl border border-[#003b13]">
+                <div class="flex items-center space-x-3">
+                    <span class="bg-[#003b13] border border-[#00ff66] px-3 py-1 rounded text-xs font-bold text-[#ffcc00] uppercase hero-font tracking-widest" id="categoryBadge">Super-Héros</span>
+                    <span class="text-[#00ff66]/80 text-sm font-semibold" id="roundIndicator">Manche 1 / 15</span>
+                </div>
+                <!-- Scores cumulés du chat -->
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-[#00ff66] animate-pulse"></span>
+                        <span class="text-sm font-bold text-slate-300">Option 1 : <span id="scoreA" class="text-[#00ff66] text-lg font-hero">0</span></span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-[#ff0033] animate-pulse"></span>
+                        <span class="text-sm font-bold text-slate-300">Option 2 : <span id="scoreB" class="text-[#ff0033] text-lg font-hero">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerte de sondage clignotante -->
+            <div class="text-center bg-[#ff0033]/10 border border-[#ff0033] py-2 rounded-lg animate-pulse mb-6 w-full" style="background: rgba(255, 0, 51, 0.15); border: 2px solid #ff0033; padding: 12px; border-radius: 6px; text-align: center; animation: pulse 2s infinite;">
+                <span class="text-sm md:text-base font-extrabold text-[#ff0033] uppercase tracking-widest font-mono" style="font-family:'Orbitron', monospace; font-weight:bold; color:#ff0033; font-size:1.05rem;">
+                    <i class="fa-solid fa-square-poll-vertical mr-2"></i> RÉPONDRE DANS LE SONDAGE EN HAUT À GAUCHE
+                </span>
+            </div>
+
+            <!-- Question affichée -->
+            <div class="text-center mb-8 px-4">
+                <h3 class="hero-font text-2xl sm:text-4xl font-black text-white tracking-wide uppercase text-glow" id="questionTitle">
+                    Qui gagnerait un combat ?
+                </h3>
+            </div>
+
+            <!-- Grille de combat "Ceci ou Cela" (2 grands choix) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl mb-8">
+                
+                <!-- Choix A (Arrow Green) -->
+                <div onclick="voteChoice('A')" class="group relative bg-[#020604] border-2 border-[#003b13] hover:border-[#00ff66] rounded-2xl p-8 cursor-pointer transition-all duration-300 transform hover:-translate-y-1 flex flex-col items-center justify-center text-center overflow-hidden min-h-[260px]">
+                    <div class="absolute top-4 left-4 bg-[#003b13] border border-[#00ff66] text-[#00ff66] text-xs font-bold px-3 py-1 rounded hero-font">
+                        RÉPONSE 1
+                    </div>
+                    
+                    <div class="text-5xl sm:text-6xl mb-4 text-[#00ff66] transform group-hover:scale-110 transition duration-300" id="iconA">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+
+                    <h4 class="hero-font text-2xl sm:text-3xl font-extrabold text-white mb-2 group-hover:text-[#00ff66] transition text-glow" id="labelA">
+                        Oliver Queen
+                    </h4>
+                    <p class="text-[#00ff66]/70 text-xs sm:text-sm max-w-xs" id="descA">Le justicier de Star City, sans pitié avec un arc.</p>
+
+                    <div class="mt-6 cyber-btn px-6 py-3 rounded-xl font-bold w-full hero-font text-base shadow-md">
+                        Valider Réponse 1 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Choix B (Flash Red / Alternative) -->
+                <div onclick="voteChoice('B')" class="group relative bg-[#020604] border-2 border-[#003b13] hover:border-[#ff0033] rounded-2xl p-8 cursor-pointer transition-all duration-300 transform hover:-translate-y-1 flex flex-col items-center justify-center text-center overflow-hidden min-h-[260px]">
+                    <div class="absolute top-4 left-4 bg-[#3b000c] border border-[#ff0033] text-[#ff0033] text-xs font-bold px-3 py-1 rounded hero-font">
+                        RÉPONSE 2
+                    </div>
+
+                    <div class="text-5xl sm:text-6xl mb-4 text-[#ff0033] transform group-hover:scale-110 transition duration-300" id="iconB">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+
+                    <h4 class="hero-font text-2xl sm:text-3xl font-extrabold text-white mb-2 group-hover:text-[#ff0033] transition" id="labelB">
+                        Barry Allen
+                    </h4>
+                    <p class="text-[#00ff66]/70 text-xs sm:text-sm max-w-xs" id="descB">L'homme le plus rapide du monde, maître de la Speed Force.</p>
+
+                    <div class="mt-6 cyber-btn px-6 py-3 rounded-xl font-bold w-full hero-font text-base shadow-md" style="border-color:#ff0033; color:#ff0033; background:#260008;">
+                        Valider Réponse 2 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Commandes de navigation Streamer -->
+            <div class="w-full flex justify-between items-center px-2">
+                <div class="flex space-x-4">
+                    <button onclick="prevRound()" class="cyber-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                        <span>Précédent</span>
+                    </button>
+                    <button onclick="skipRound()" class="cyber-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2">
+                        <span>Passer / Égalité</span>
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+                <!-- Bouton Reset Système -->
+                <button onclick="goToWelcome()" class="px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2 hero-font" style="background:rgba(255,0,51,0.1); border:1px solid #ff0033; color:#ff0033;">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Reset Système</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Écran de Fin / Résumé du Live -->
+        <div id="endScreen" class="hidden text-center w-full max-w-2xl holo-frame p-8 rounded-3xl shadow-2xl">
+            <div class="inline-block p-4 bg-[#003b13] rounded-full mb-6 border border-[#00ff66]">
+                <i class="fa-solid fa-trophy text-5xl text-[#ffcc00] animate-bounce"></i>
+            </div>
+            <h2 class="hero-font text-3xl md:text-4xl font-extrabold mb-3 text-[#00ff66] text-glow">Fin du Quiz Arrowverse !</h2>
+            <p class="text-[#00ff66]/70 mb-6">Voici le verdict final de la communauté sur ce live TikTok :</p>
+            
+            <div class="bg-[#020604] p-6 rounded-2xl border border-[#003b13] mb-8 flex justify-around items-center">
+                <div>
+                    <span class="text-xs text-[#00ff66] font-bold block uppercase">Victoires Réponse 1</span>
+                    <span class="hero-font text-3xl font-black text-white" id="finalScoreA">0</span>
+                </div>
+                <div class="h-10 w-px bg-[#003b13]"></div>
+                <div>
+                    <span class="text-xs text-[#ff0033] font-bold block uppercase">Victoires Réponse 2</span>
+                    <span class="hero-font text-3xl font-black text-white" id="finalScoreB">0</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="resetGame()" class="cyber-btn flex-1 py-4 font-extrabold text-lg rounded-xl uppercase tracking-wider hero-font">
+                    Recommencer <i class="fa-solid fa-rotate-right ml-2"></i>
+                </button>
+                <a href="index.html" class="cyber-btn flex-1 py-4 font-extrabold text-lg rounded-xl uppercase tracking-wider hero-font flex items-center justify-center space-x-2 text-center">
+                    <span>Accueil Hub</span> <i class="fa-solid fa-house ml-2"></i>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Paramètres -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="holo-frame rounded-2xl p-6 max-w-md w-full shadow-2xl border border-[#00ff66]">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="hero-font text-lg font-bold text-[#00ff66]"><i class="fa-solid fa-gear text-[#ffcc00] mr-2"></i> Paramètres du Live</h3>
+                <button onclick="closeSettings()" class="text-[#00ff66]/60 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-[#00ff66]/70 uppercase mb-2">Nombre de manches</label>
+                    <select id="totalRoundsSelect" class="w-full bg-[#020604] border border-[#00ff66] rounded-xl p-3 text-[#00ff66] font-semibold">
+                        <option value="10">10 Manches (Rapide)</option>
+                        <option value="15" selected>15 Manches (Standard Live)</option>
+                        <option value="20">20 Manches (Long Live)</option>
+                    </select>
+                </div>
+                <div class="pt-4">
+                    <button onclick="saveSettings()" class="cyber-btn w-full py-3 font-bold rounded-xl hero-font">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pied de page discret -->
+    <footer class="py-3 text-center text-xs text-[#00ff66]/40 border-t border-[#003b13] z-10">
+        Arrowverse Live TikTok Interactive Game — Conçu pour engager votre communauté en direct.
+    </footer>
+
+    <!-- Logique JavaScript du Jeu -->
+    <script>
+        const originalQuestionsDatabase = [
+            {
+                category: "Légendes & Héros",
+                title: "Quel mentor préférez-vous ?",
+                a: { label: "John Diggle", desc: "Le roc, la voix de la sagesse et ex-militaire.", icon: "fa-shield-halved" },
+                b: { label: "Harrison Wells", desc: "Le génie scientifique aux multiples versions (E-2, etc.).", icon: "fa-flask" }
+            },
+            {
+                category: "Speedsters",
+                title: "Le meilleur Speedster rival ?",
+                a: { label: "Reverse-Flash (Eobard)", desc: "Le stratège diabolique et ennemi juré.", icon: "fa-bolt-lightning" },
+                b: { label: "Zoom (Hunter Zolomon)", desc: "Le démon terrifiant d'Earth-2.", icon: "fa-ghost" }
+            },
+            {
+                category: "Équipes & QG",
+                title: "Quel repaire choisiriez-vous ?",
+                a: { label: "Le Bunker d'Arrow", desc: "Brut, tactique, sous le métro de Star City.", icon: "fa-warehouse" },
+                b: { label: "S.T.A.R. Labs", desc: "Futuriste, high-tech, avec la Time Vault.", icon: "fa-atom" }
+            },
+            {
+                category: "Super-Puissances",
+                title: "Quel pouvoir choisiriez-vous ?",
+                a: { label: "La Vitesse Éclair", desc: "Courir à Mach 3 et traverser le temps.", icon: "fa-running" },
+                b: { label: "Le Cri Sonique (Black Canary)", desc: "Maîtriser le Canary Cry destructeur.", icon: "fa-volume-high" }
+            },
+            {
+                category: "Multivers",
+                title: "Quelle Terre visiteriez-vous ?",
+                a: { label: "Earth-38 (Supergirl)", desc: "Un monde lumineux et plein d'espoir.", icon: "fa-sun" },
+                b: { label: "Earth-2", desc: "Un monde rétro-futuriste fascinant.", icon: "fa-moon" }
+            },
+            {
+                category: "Légendes du Temps",
+                title: "Votre vaisseau temporel favori ?",
+                a: { label: "Le Waverider", desc: "La maison volante des Legends of Tomorrow.", icon: "fa-space-shuttle" },
+                b: { label: "Le Waverider temporel amélioré", desc: "Avec IA Gideon au top de sa forme.", icon: "fa-microchip" }
+            },
+            {
+                category: "Justiciers",
+                title: "Qui a le meilleur costume ?",
+                a: { label: "Green Arrow (S4/S8)", desc: "Tactique avec capuche renforcée.", icon: "fa-hood-cloak" },
+                b: { label: "The Flash (S4/S7)", desc: "En cuir rouge vif avec éclair doré.", icon: "fa-vest" }
+            },
+            {
+                category: "Armes & Gadgets",
+                title: "Votre accessoire de combat idéal ?",
+                a: { label: "L'Arc et Flèches Trick", desc: "Explosives, grappins, cryogéniques.", icon: "fa-bullseye" },
+                b: { label: "Les Gantelets de Vibe", desc: "Pour ouvrir des brèches interdimensionnelles.", icon: "fa-hand-sparkles" }
+            },
+            {
+                category: "Antagonistes",
+                title: "Le meilleur grand méchant de saison ?",
+                a: { label: "Prometheus (Adrian Chase)", desc: "Un esprit machiavélique obsédé par Oliver.", icon: "fa-user-secret" },
+                b: { label: "Deathstroke (Slade Wilson)", desc: "Le super-soldat au Mirakuru.", icon: "fa-skull" }
+            },
+            {
+                category: "Alliés & Hackers",
+                title: "Votre partenaire technique de génie ?",
+                a: { label: "Felicity Smoak (Overwatch)", desc: "La reine absolue du code et des blagues.", icon: "fa-laptop-code" },
+                b: { label: "Cisco Ramon (Vibe)", desc: "Le créateur des gadgets et donneur de surnoms.", icon: "fa-wand-magic-sparkles" }
+            },
+            {
+                category: "Romance & Duos",
+                title: "Le couple le plus emblématique ?",
+                a: { label: "Oliver & Felicity (Olicity)", desc: "L'amour au cœur des tempêtes de Star City.", icon: "fa-heart" },
+                b: { label: "Barry & Iris (WestAllen)", desc: "Amis d'enfance devenus âmes sœurs.", icon: "fa-ring" }
+            },
+            {
+                category: "Capes & Krypton",
+                title: "Du côté de National City",
+                a: { label: "Supergirl (Kara Danvers)", desc: "L'espoir incarné sous un soleil jaune.", icon: "fa-shield" },
+                b: { label: "Superman (Clark Kent)", desc: "L'Homme d'Acier classique et protecteur.", icon: "fa-globe" }
+            },
+            {
+                category: "Magie & Mystique",
+                title: "Face au paranormal",
+                a: { label: "John Constantine", desc: "L'occultiste cynique et fumeur de clopes.", icon: "fa-hat-wizard" },
+                b: { label: "Nora Darhk / Les Totems", desc: "La magie temporelle et mystique.", icon: "fa-fire" }
+            },
+            {
+                category: "Crossovers",
+                title: "Le meilleur méga-crossover ?",
+                a: { label: "Crisis on Earth-X", desc: "Le mariage gâché par les nazis d'une autre Terre.", icon: "fa-users-slash" },
+                b: { label: "Invasion!", desc: "La première alliance géante contre les Dominators.", icon: "fa-meteor" }
+            },
+            {
+                category: "Finales Épiques",
+                title: "Le choix final",
+                a: { label: "Sauver la Ligne Temporelle", desc: "Quitte à risquer des paradoxes fous.", icon: "fa-hourglass-start" },
+                b: { label: "Protéger Star City à tout prix", desc: "Jusqu'au bout de la nuit et des flèches.", icon: "fa-city" }
+            }
+        ];
+
+        let questionsDatabase = [];
+        let currentRound = 0;
+        let maxRounds = 15;
+        let scoreA = 0;
+        let scoreB = 0;
+        let audioEnabled = false;
+
+        let synth = null;
+        function initAudio() {
+            if (!synth) {
+                synth = new Tone.Synth().toDestination();
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audioIcon');
+            const btn = document.getElementById('audioBtn');
+            if (audioEnabled) {
+                Tone.start();
+                initAudio();
+                icon.className = "fa-solid fa-volume-high";
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span class="hidden sm:inline">SFX: ON</span>';
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i><span class="hidden sm:inline">SFX: OFF</span>';
+            }
+        }
+
+        function playSound(type) {
+            if (!audioEnabled || !synth) return;
+            try {
+                if (type === 'voteA') {
+                    synth.triggerAttackRelease("C5", "8n");
+                } else if (type === 'voteB') {
+                    synth.triggerAttackRelease("G5", "8n");
+                } else if (type === 'next') {
+                    synth.triggerAttackRelease("E5", "16n");
+                }
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            const select = document.getElementById('totalRoundsSelect');
+            maxRounds = parseInt(select.value);
+            closeSettings();
+            resetGame();
+        }
+
+        function goToWelcome() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // Fonction pour mélanger aléatoirement un tableau (Fisher-Yates)
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startGame() {
+            questionsDatabase = shuffleArray(originalQuestionsDatabase);
+            currentRound = 0;
+            scoreA = 0;
+            scoreB = 0;
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            loadRound();
+        }
+
+        function loadRound() {
+            if (currentRound >= maxRounds || currentRound >= questionsDatabase.length) {
+                endGame();
+                return;
+            }
+
+            const q = questionsDatabase[currentRound];
+            document.getElementById('categoryBadge').innerText = q.category;
+            document.getElementById('roundIndicator').innerText = `Manche ${currentRound + 1} / ${maxRounds}`;
+            document.getElementById('questionTitle').innerText = q.title;
+
+            document.getElementById('labelA').innerText = q.a.label;
+            document.getElementById('descA').innerText = q.a.desc;
+            document.getElementById('iconA').innerHTML = `<i class="fa-solid ${q.a.icon}"></i>`;
+
+            document.getElementById('labelB').innerText = q.b.label;
+            document.getElementById('descB').innerText = q.b.desc;
+            document.getElementById('iconB').innerHTML = `<i class="fa-solid ${q.b.icon}"></i>`;
+
+            document.getElementById('scoreA').innerText = scoreA;
+            document.getElementById('scoreB').innerText = scoreB;
+        }
+
+        function voteChoice(choice) {
+            if (choice === 'A') {
+                scoreA++;
+                playSound('voteA');
+            } else if (choice === 'B') {
+                scoreB++;
+                playSound('voteB');
+            }
+            currentRound++;
+            loadRound();
+        }
+
+        function skipRound() {
+            playSound('next');
+            currentRound++;
+            loadRound();
+        }
+
+        function prevRound() {
+            if (currentRound > 0) {
+                currentRound--;
+                loadRound();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            document.getElementById('finalScoreA').innerText = scoreA;
+            document.getElementById('finalScoreB').innerText = scoreB;
+        }
+
+        function resetGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
